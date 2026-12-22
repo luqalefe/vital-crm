@@ -17,5 +17,44 @@ services:
     volumes: ["dados:/var/lib/mysql", "./docker/mysql-init.sh:/docker-entrypoint-initdb.d/teste.sh:ro"]
     healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"], interval: 3s, timeout: 3s, retries: 40 }
     restart: unless-stopped
+  # WhatsApp. Sem porta publicada: quem alcança a Evolution manda mensagem pelo número da imobiliária.
+  # 2.3.8 é a última que não exige ativação de licença no servidor da Evolution Foundation.
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.8
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_KEY:?defina no .env}
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_DB_PASSWORD:?defina no .env}@evolution-db:5432/evolution?schema=evolution_api
+      DATABASE_CONNECTION_CLIENT_NAME: vital_crm
+      # O histórico fica no CRM; aqui só o necessário para confirmar entrega.
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "true"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_LABELS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      TELEMETRY_ENABLED: "false"
+      DEL_INSTANCE: "false"
+      QRCODE_LIMIT: "10"
+      CONFIG_SESSION_PHONE_CLIENT: Vital CRM
+      LOG_LEVEL: ERROR,WARN
+    volumes: ["whatsapp:/evolution/instances"]
+    depends_on: { evolution-db: { condition: service_healthy } }
+    restart: unless-stopped
+  evolution-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVOLUTION_DB_PASSWORD:?defina no .env}
+      POSTGRES_DB: evolution
+    volumes: ["whatsapp-db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U evolution"], interval: 3s, timeout: 3s, retries: 40 }
+    restart: unless-stopped
 volumes:
   dados:
+  whatsapp:
+  whatsapp-db:
