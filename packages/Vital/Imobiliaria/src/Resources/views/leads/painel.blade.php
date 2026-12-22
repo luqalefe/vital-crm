@@ -9,6 +9,38 @@
 <div v-pre data-imobiliaria class="imo imo-caixa imo-pilha">
     @if ($bolsa?->any())<div class="imo-erro" role="alert">@foreach ($bolsa->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
 
+    @if ($pode('whatsapp') && $lead->person_id)
+        <section>
+            <h2>WhatsApp</h2>
+            <div class="imo-conversa" data-conversa="{{ route('admin.imobiliaria.whatsapp.conversa', $lead->id) }}" tabindex="0" aria-label="Mensagens">@include('imobiliaria::whatsapp.conversa')</div>
+            @if ($pode('whatsapp.enviar'))
+                <form method="POST" action="{{ route('admin.imobiliaria.whatsapp.enviar', $lead->id) }}" onsubmit="this.querySelector('button').disabled = true">@csrf
+                    <label><span>Sua resposta</span><textarea name="texto" rows="2" maxlength="4000" required>{{ old('texto') }}</textarea></label>
+                    <button class="primary-button" style="margin-top:8px">Enviar</button>
+                </form>
+            @endif
+        </section>
+        @pushOnce('scripts')
+            <script>
+                window.addEventListener('load', () => setTimeout(() => {
+                    const caixa = document.querySelector('[data-conversa]');
+                    caixa.scrollTop = caixa.scrollHeight;
+                    setInterval(async () => {
+                        if (document.hidden) return;
+                        const r = await fetch(caixa.dataset.conversa).catch(() => null);
+                        if (! r?.ok || r.redirected) return;
+                        const html = await r.text();
+                        if (html === caixa.dataset.ultima) return;
+                        const noFim = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 60;
+                        caixa.dataset.ultima = html;
+                        caixa.innerHTML = html;
+                        if (noFim) caixa.scrollTop = caixa.scrollHeight;
+                    }, 8000);
+                }, 0));
+            </script>
+        @endPushOnce
+    @endif
+
     <section>
         <h2>O que o cliente procura</h2>
         @if ($interesse)
@@ -49,6 +81,9 @@
                     </div>
                     @if ($interesse->imovel_id === $i->id)<span class="imo-selo">Pedido pelo cliente</span>@endif
                     <span class="imo-selo">{{ $i->nota }}% compatível</span>
+                    @if ($pode('whatsapp.enviar') && $lead->person_id)
+                        <form method="POST" action="{{ route('admin.imobiliaria.whatsapp.imovel', $lead->id) }}" onsubmit="this.querySelector('button').disabled = true">@csrf<input type="hidden" name="imovel_id" value="{{ $i->id }}"><button class="secondary-button">Enviar no WhatsApp</button></form>
+                    @endif
                 </div>
             @empty
                 <p class="imo-suave">Nenhum imóvel disponível combina. Tente ampliar o valor ou a cidade.</p>

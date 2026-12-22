@@ -4,6 +4,7 @@ namespace Vital\Imobiliaria\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Vital\Imobiliaria\Models\Imovel;
+use Vital\Imobiliaria\Services\Cadastro;
 use Vital\Imobiliaria\Services\ContatoDoSite;
 
 /** API pública usada pelo site da imobiliária. */
@@ -19,7 +20,7 @@ class SiteController extends Controller
 
     public function contato(Request $request, ContatoDoSite $contatos)
     {
-        $request->merge(['telefone' => ContatoDoSite::telefone(is_string($request->telefone) ? $request->telefone : '')]);
+        $request->merge(['telefone' => Cadastro::telefone(is_string($request->telefone) ? $request->telefone : '')]);
         $d = $request->validate([
             'nome' => 'required|string|max:120', 'telefone' => 'required|digits_between:10,11', 'email' => 'nullable|email|max:150',
             'mensagem' => 'nullable|string|max:2000', 'codigo' => 'nullable|string|max:30', 'finalidade' => 'nullable|in:venda,aluguel',

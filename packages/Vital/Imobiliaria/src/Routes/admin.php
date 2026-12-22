@@ -5,6 +5,7 @@ use Vital\Imobiliaria\Http\Controllers\ImovelController;
 use Vital\Imobiliaria\Http\Controllers\InteresseController;
 use Vital\Imobiliaria\Http\Controllers\PropostaController;
 use Vital\Imobiliaria\Http\Controllers\VisitaController;
+use Vital\Imobiliaria\Http\Controllers\WhatsappController;
 
 Route::middleware(['web', 'admin_locale', 'user'])->prefix(config('app.admin_path'))->name('admin.imobiliaria.')->group(function () {
     Route::controller(ImovelController::class)->prefix('imoveis')->name('imoveis.')->group(function () {
@@ -24,6 +25,17 @@ Route::middleware(['web', 'admin_locale', 'user'])->prefix(config('app.admin_pat
         Route::post('leads/{leadId}/visitas', 'store')->name('store');
         Route::put('visitas/{id}/realizar', 'realizar')->name('realizar');
         Route::put('visitas/{id}/cancelar', 'cancelar')->name('cancelar');
+    });
+
+    Route::controller(WhatsappController::class)->name('whatsapp.')->group(function () {
+        Route::get('whatsapp', 'index')->name('index');
+        Route::get('whatsapp/conexao', 'conexao')->name('conexao');
+        Route::get('whatsapp/estado', 'estado')->name('estado');
+        Route::post('whatsapp/conectar', 'conectar')->name('conectar');
+        Route::post('whatsapp/desconectar', 'desconectar')->name('desconectar');
+        Route::get('leads/{leadId}/whatsapp', 'conversa')->name('conversa');
+        Route::post('leads/{leadId}/whatsapp', 'enviar')->name('enviar');
+        Route::post('leads/{leadId}/whatsapp/imovel', 'imovel')->name('imovel');
     });
 
     Route::controller(PropostaController::class)->name('propostas.')->group(function () {

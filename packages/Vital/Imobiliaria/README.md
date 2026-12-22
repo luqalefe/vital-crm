@@ -60,3 +60,12 @@ O `.env` guarda as senhas do banco e fica fora do Git. `CORS_ALLOWED_ORIGINS` li
 
 - `GET /api/imobiliaria/imoveis`: imóveis disponíveis, no mesmo formato do `imoveis.json` do site.
 - `POST /api/imobiliaria/leads`: `nome`, `telefone` e, se houver, `email`, `mensagem`, `codigo`, `finalidade`. O campo escondido `empresa_site` deve ir vazio. Limite: 10 por minuto por IP.
+
+## WhatsApp
+
+Usa a [Evolution API](https://github.com/EvolutionAPI/evolution-api) 2.3.8, no `compose.yaml`, sem porta publicada. Para conectar: WhatsApp, Conexão, Conectar número, e ler o QR code.
+
+- `.env`: `EVOLUTION_KEY`, `EVOLUTION_DB_PASSWORD` e `WHATSAPP_SEGREDO` (use `openssl rand -hex 32`); `IMOBILIARIA_SITE_URL` coloca o link do imóvel nas mensagens.
+- Número novo vira cliente e atendimento; o código do imóvel no texto liga o atendimento a ele. Grupos são ignorados.
+- Para outro provedor, como a API oficial da Meta, implemente `Whatsapp\Canal` e mude `WHATSAPP_CANAL`. A API oficial só permite texto livre até 24 horas depois da última mensagem do cliente.
+- A licença da Evolution pede um aviso de uso visível ao administrador: ele está na tela Conexão.

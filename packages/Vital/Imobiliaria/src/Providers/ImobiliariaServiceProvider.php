@@ -5,11 +5,14 @@ namespace Vital\Imobiliaria\Providers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 use Vital\Imobiliaria\Console\Importar;
 use Vital\Imobiliaria\Console\Instalar;
 use Vital\Imobiliaria\Console\Marca;
 use Vital\Imobiliaria\Http\PainelDoLead;
 use Vital\Imobiliaria\Services\Negociacao;
+use Vital\Imobiliaria\Whatsapp\Canal;
+use Vital\Imobiliaria\Whatsapp\Evolution;
 use Webkul\Lead\Models\Lead;
 
 class ImobiliariaServiceProvider extends ServiceProvider
@@ -18,6 +21,12 @@ class ImobiliariaServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
         $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
+        $this->mergeConfigFrom(__DIR__.'/../Config/imobiliaria.php', 'imobiliaria');
+
+        $this->app->bind(Canal::class, fn ($app) => match ($canal = config('imobiliaria.whatsapp.canal')) {
+            'evolution' => $app->make(Evolution::class),
+            default => throw new InvalidArgumentException("Canal de WhatsApp desconhecido: $canal"),
+        });
 
         // Origens liberadas continuam vindo de CORS_ALLOWED_ORIGINS.
         config(['cors.paths' => array_values(array_unique([...config('cors.paths', []), 'api/imobiliaria/*']))]);
