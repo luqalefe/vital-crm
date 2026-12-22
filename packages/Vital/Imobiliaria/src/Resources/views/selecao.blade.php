@@ -1,0 +1,1 @@
+<label><span>{{ $rotulo }}</span><select name="{{ $c }}">@isset($vazio)<option value="">{{ $vazio }}</option>@endisset @foreach ($opcoes as $k => $n)<option value="{{ $k }}" @selected((string) old($c, $imovel->{$c}) === (string) $k)>{{ $n }}</option>@endforeach</select>@error($c)<small class="imo-erro">{{ $message }}</small>@enderror</label>

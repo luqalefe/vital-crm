@@ -1,0 +1,52 @@
+<?php
+
+namespace Vital\Imobiliaria\Providers;
+
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+use Vital\Imobiliaria\Console\Importar;
+use Vital\Imobiliaria\Console\Instalar;
+use Vital\Imobiliaria\Http\PainelDoLead;
+use Vital\Imobiliaria\Services\Negociacao;
+use Webkul\Lead\Models\Lead;
+
+class ImobiliariaServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../Config/menu.php', 'menu.admin');
+        $this->mergeConfigFrom(__DIR__.'/../Config/acl.php', 'acl');
+
+        // Origens liberadas continuam vindo de CORS_ALLOWED_ORIGINS.
+        config(['cors.paths' => array_values(array_unique([...config('cors.paths', []), 'api/imobiliaria/*']))]);
+    }
+
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
+        $this->loadRoutesFrom(__DIR__.'/../Routes/admin.php');
+        $this->loadRoutesFrom(__DIR__.'/../Routes/api.php');
+        $this->loadViewsFrom(__DIR__.'/../Resources/views', 'imobiliaria');
+        $this->commands([Instalar::class, Importar::class]);
+
+        View::composer('imobiliaria::leads.painel', PainelDoLead::class);
+        Event::listen('admin.leads.view.activities.before', fn ($evento) => $evento->addTemplate('imobiliaria::leads.painel'));
+
+        Event::listen('lead.update.after', function ($lead) {
+            if (! $lead instanceof Lead) {
+                return;
+            }
+            match ($lead->stage()->value('code')) {
+                'won' => app(Negociacao::class)->leadGanho($lead),
+                'lost' => app(Negociacao::class)->leadEncerrado($lead),
+                default => null,
+            };
+        });
+        Event::listen('lead.delete.before', function ($id) {
+            if ($lead = Lead::find($id)) {
+                app(Negociacao::class)->leadEncerrado($lead);
+            }
+        });
+    }
+}

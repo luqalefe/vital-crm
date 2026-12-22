@@ -1,5 +1,6 @@
 <?php
 
+use Vital\Imobiliaria\Providers\ModuleServiceProvider as ImobiliariaModuleServiceProvider;
 use Webkul\Admin\Providers\ModuleServiceProvider as AdminModuleServiceProvider;
 use Webkul\Attribute\Providers\ModuleServiceProvider as AttributeModuleServiceProvider;
 use Webkul\Automation\Providers\ModuleServiceProvider as AutomationModuleServiceProvider;
@@ -35,6 +36,7 @@ return [
         UserModuleServiceProvider::class,
         WarehouseModuleServiceProvider::class,
         WebFormModuleServiceProvider::class,
+        ImobiliariaModuleServiceProvider::class,
         DataTransferModuleServiceProvider::class,
     ],
 

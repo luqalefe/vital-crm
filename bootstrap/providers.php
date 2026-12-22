@@ -4,6 +4,7 @@ use App\Providers\AppServiceProvider;
 use Barryvdh\DomPDF\ServiceProvider;
 use Konekt\Concord\ConcordServiceProvider;
 use Prettus\Repository\Providers\RepositoryServiceProvider;
+use Vital\Imobiliaria\Providers\ImobiliariaServiceProvider;
 use Webkul\Activity\Providers\ActivityServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
@@ -61,4 +62,9 @@ return [
     UserServiceProvider::class,
     WarehouseServiceProvider::class,
     WebFormServiceProvider::class,
+
+    /*
+     * Imobiliária...
+     */
+    ImobiliariaServiceProvider::class,
 ];
