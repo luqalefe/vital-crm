@@ -1,0 +1,21 @@
+name: vital-crm
+services:
+  app:
+    build: { context: ., dockerfile: docker/php/Dockerfile }
+    ports: ["127.0.0.1:8090:80"]
+    volumes: [".:/var/www/html"]
+    environment: { APACHE_RUN_USER: www-data }
+    depends_on: { mysql: { condition: service_healthy } }
+    restart: unless-stopped
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes: ["dados:/var/lib/mysql", "./docker/mysql-init.sh:/docker-entrypoint-initdb.d/teste.sh:ro"]
+    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"], interval: 3s, timeout: 3s, retries: 40 }
+    restart: unless-stopped
+volumes:
+  dados:
