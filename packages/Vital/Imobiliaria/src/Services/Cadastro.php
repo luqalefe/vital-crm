@@ -53,6 +53,11 @@ class Cadastro
         ]);
     }
 
+    public function pessoaSemTelefone(string $nome, ?int $userId): Person
+    {
+        return $this->pessoas->create(['entity_type' => 'persons', 'name' => self::limpar($nome), 'user_id' => $userId, 'emails' => [], 'contact_numbers' => []]);
+    }
+
     public function abrirLead(Person $pessoa, string $nome, string $mensagem, ?Imovel $imovel, ?string $finalidade, string $origem): Lead
     {
         $finalidade = $imovel->finalidade ?? $finalidade ?? 'venda';

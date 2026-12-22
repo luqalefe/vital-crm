@@ -69,3 +69,11 @@ Usa a [Evolution API](https://github.com/EvolutionAPI/evolution-api) 2.3.8, no `
 - Número novo vira cliente e atendimento; o código do imóvel no texto liga o atendimento a ele. Grupos são ignorados.
 - Para outro provedor, como a API oficial da Meta, implemente `Whatsapp\Canal` e mude `WHATSAPP_CANAL`. A API oficial só permite texto livre até 24 horas depois da última mensagem do cliente.
 - A licença da Evolution pede um aviso de uso visível ao administrador: ele está na tela Conexão.
+
+## Cadastro de imóveis por áudio
+
+1. Ponha `DEEPSEEK_API_KEY` no `.env` e rode `docker compose restart fila`.
+2. Em WhatsApp, Conexão, autorize o número de cada corretor. O usuário precisa da permissão de cadastrar imóveis.
+3. O corretor manda um áudio de até 2 minutos, ou texto. O CRM responde com um resumo; ele corrige com outra mensagem, responde *sim* ou *cancelar*.
+
+O imóvel entra como disponível, com código `ZAP-n` e fora do site. O que a IA devolve passa por validação, e nada é gravado sem o *sim*. Endereço e proprietário só são guardados para quem tem essa permissão. Áudio e texto vão para a DeepSeek; as conversas de clientes, não.

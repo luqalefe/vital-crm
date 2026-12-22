@@ -14,6 +14,6 @@
 .imo form.imo-em-linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.imo form.imo-em-linha input:not([type=checkbox]){width:auto}.imo form.imo-em-linha input[type=number]{width:104px}
 .imo-conversa{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .imo-fala{max-width:80%;align-self:flex-start;border:1px solid var(--l);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}.imo-fala p{white-space:pre-line}.imo-fala small{opacity:.75}
-.imo-nossa{align-self:flex-end;background:#dbe6f2;color:#0d2036}.imo-espera{background:#ffb347;color:#04203f;border-color:#ffb347}.imo [hidden]{display:none}
+.imo-nossa{align-self:flex-end;background:#dbe6f2;color:#0d2036}.imo-espera{background:#ffb347;color:#04203f;border-color:#ffb347}:has(> [data-imobiliaria]){min-width:0}.imo [hidden]{display:none}
 </style>
 @endPushOnce

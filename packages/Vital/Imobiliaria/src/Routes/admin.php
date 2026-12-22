@@ -33,6 +33,8 @@ Route::middleware(['web', 'admin_locale', 'user'])->prefix(config('app.admin_pat
         Route::get('whatsapp/estado', 'estado')->name('estado');
         Route::post('whatsapp/conectar', 'conectar')->name('conectar');
         Route::post('whatsapp/desconectar', 'desconectar')->name('desconectar');
+        Route::post('whatsapp/corretores', 'autorizar')->name('corretores.store');
+        Route::delete('whatsapp/corretores/{id}', 'desautorizar')->name('corretores.delete');
         Route::get('leads/{leadId}/whatsapp', 'conversa')->name('conversa');
         Route::post('leads/{leadId}/whatsapp', 'enviar')->name('enviar');
         Route::post('leads/{leadId}/whatsapp/imovel', 'imovel')->name('imovel');

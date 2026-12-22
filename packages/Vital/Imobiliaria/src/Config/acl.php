@@ -19,5 +19,5 @@ return [
     ['key' => 'propostas.edit', 'name' => 'Aceitar e recusar', 'route' => [$r.'propostas.aceitar', $r.'propostas.recusar'], 'sort' => 2],
     ['key' => 'whatsapp', 'name' => 'WhatsApp', 'route' => [$r.'whatsapp.index', $r.'whatsapp.conversa'], 'sort' => 2],
     ['key' => 'whatsapp.enviar', 'name' => 'Responder clientes', 'route' => [$r.'whatsapp.enviar', $r.'whatsapp.imovel'], 'sort' => 1],
-    ['key' => 'whatsapp.conexao', 'name' => 'Conectar e desconectar o número', 'route' => [$r.'whatsapp.conexao', $r.'whatsapp.estado', $r.'whatsapp.conectar', $r.'whatsapp.desconectar'], 'sort' => 2],
+    ['key' => 'whatsapp.conexao', 'name' => 'Conectar e desconectar o número', 'route' => [$r.'whatsapp.conexao', $r.'whatsapp.estado', $r.'whatsapp.conectar', $r.'whatsapp.desconectar', $r.'whatsapp.corretores.store', $r.'whatsapp.corretores.delete'], 'sort' => 2],
 ];

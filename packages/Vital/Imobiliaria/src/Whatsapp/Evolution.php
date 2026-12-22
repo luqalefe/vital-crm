@@ -21,6 +21,14 @@ class Evolution implements Canal
         return $this->enviar('sendMedia', ['number' => $numero, 'mediatype' => 'image', 'media' => $url, 'caption' => $legenda]);
     }
 
+    public function baixarAudio(string $mensagemId): string
+    {
+        $r = $this->cliente(20)->post($this->rota('chat/getBase64FromMediaMessage'), ['message' => ['key' => ['id' => $mensagemId]], 'convertToMp4' => false])->throw();
+        $bytes = base64_decode((string) $r->json('base64'), true);
+
+        return $bytes ?: throw new RuntimeException('A Evolution não devolveu o áudio.');
+    }
+
     public function estado(): string
     {
         try {

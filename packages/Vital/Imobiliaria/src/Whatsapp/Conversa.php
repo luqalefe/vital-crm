@@ -7,6 +7,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Vital\Imobiliaria\Jobs\ProcessarCaptacao;
+use Vital\Imobiliaria\Models\Corretor;
 use Vital\Imobiliaria\Models\Imovel;
 use Vital\Imobiliaria\Models\Mensagem;
 use Vital\Imobiliaria\Services\Cadastro;
@@ -45,6 +47,16 @@ class Conversa
             return;
         }
 
+        $corretor = Corretor::where('telefone', Cadastro::telefone($m[1]))->first();
+        if ($corretor && ! data_get($dados, 'key.fromMe')) {
+            // Equipe não vira cliente. A fila responde depois; a Evolution não fica esperando a IA.
+            if (Cache::add("captacao:$id", 1, now()->addDay())) {
+                ProcessarCaptacao::dispatch($corretor->id, $m[1], $id, self::TIPOS[$tipo] ?? 'outro', $this->texto($dados, $tipo), (int) data_get($dados, "message.$tipo.seconds"));
+            }
+
+            return;
+        }
+
         // Duas mensagens seguidas de um número novo não podem abrir dois atendimentos.
         Cache::lock('whatsapp:'.Cadastro::telefone($m[1]), 30)->block(10, fn () => $this->gravar($id, $m[1], $tipo, $dados));
     }
@@ -55,9 +67,7 @@ class Conversa
             return;
         }
         $nossa = (bool) data_get($dados, 'key.fromMe');
-        $corpo = (array) data_get($dados, 'message', []);
-        $texto = $corpo['conversation'] ?? data_get($corpo, "$tipo.caption") ?? null;
-        $texto = is_string($texto) && trim($texto) !== '' ? mb_substr($texto, 0, 10000) : null;
+        $texto = $this->texto($dados, $tipo);
 
         try {
             DB::transaction(function () use ($id, $numero, $tipo, $dados, $nossa, $texto) {
@@ -93,6 +103,13 @@ class Conversa
                 throw $e;
             }
         }
+    }
+
+    private function texto(array $dados, string $tipo): ?string
+    {
+        $texto = data_get($dados, 'message.conversation') ?? data_get($dados, "message.$tipo.caption");
+
+        return is_string($texto) && trim($texto) !== '' ? mb_substr($texto, 0, 10000) : null;
     }
 
     public function atualizar(array $dados): void

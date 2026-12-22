@@ -11,6 +11,9 @@ interface Canal
     /** @return string id da mensagem no provedor. @throws FalhaNoEnvio */
     public function enviarImagem(string $numero, string $url, string $legenda): string;
 
+    /** Conteúdo do áudio de uma mensagem recebida. */
+    public function baixarAudio(string $mensagemId): string;
+
     /** open, connecting, close, ausente ou fora (servidor não responde). */
     public function estado(): string;
 

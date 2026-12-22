@@ -17,6 +17,27 @@
             </form>
             <form data-quando="open" hidden method="POST" action="{{ route('admin.imobiliaria.whatsapp.desconectar') }}">@csrf<button class="secondary-button">Desconectar</button></form>
         </div>
+        <div class="imo-caixa">
+            <h2>Cadastro de imóveis por áudio</h2>
+            <p>O corretor manda um áudio para o número conectado, confere o resumo e responde sim. O imóvel entra fora do site, para revisão.</p>
+            <p class="imo-suave" style="margin:8px 0">Os áudios e textos desses números são enviados à DeepSeek, na China, para transcrição e leitura dos dados.</p>
+            @unless ($iaLigada)<p class="imo-erro">Desligado: falta a chave DEEPSEEK_API_KEY no arquivo .env do servidor.</p>@endunless
+            @foreach ($corretores as $c)
+                <div class="imo-linha">
+                    <div class="imo-cresce"><strong>{{ $c->user->name }}</strong><p class="imo-suave">{{ $c->telefone }}{{ $c->pode('imoveis.create') ? '' : ', sem permissão para cadastrar imóveis' }}</p></div>
+                    <form method="POST" action="{{ route('admin.imobiliaria.whatsapp.corretores.delete', $c->id) }}">@csrf @method('DELETE')<button class="secondary-button">Remover</button></form>
+                </div>
+            @endforeach
+            @if ($usuarios->isNotEmpty())
+                <form method="POST" action="{{ route('admin.imobiliaria.whatsapp.corretores.store') }}" style="margin-top:12px">@csrf
+                    <div class="imo-grade">
+                        <label><span>Corretor</span><select name="user_id" required>@foreach ($usuarios as $u)<option value="{{ $u->id }}" @selected((int) old('user_id') === $u->id)>{{ $u->name }}</option>@endforeach</select></label>
+                        <label><span>WhatsApp com DDD</span><input type="tel" name="telefone" value="{{ old('telefone') }}" required></label>
+                    </div>
+                    <button class="primary-button" style="margin-top:12px">Autorizar número</button>
+                </form>
+            @endif
+        </div>
         <p class="imo-suave">Este sistema usa a <a class="text-brandColor" href="https://github.com/EvolutionAPI/evolution-api" target="_blank" rel="noreferrer">Evolution API</a> para falar com o WhatsApp.</p>
     </div>
     @pushOnce('scripts')

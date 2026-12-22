@@ -6,11 +6,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
+use Vital\Imobiliaria\Models\Corretor;
 use Vital\Imobiliaria\Models\Imovel;
 use Vital\Imobiliaria\Models\Mensagem;
+use Vital\Imobiliaria\Services\Cadastro;
 use Vital\Imobiliaria\Whatsapp\Canal;
 use Vital\Imobiliaria\Whatsapp\Conversa;
 use Vital\Imobiliaria\Whatsapp\FalhaNoEnvio;
+use Webkul\User\Models\User;
 
 class WhatsappController extends Controller
 {
@@ -73,7 +76,27 @@ class WhatsappController extends Controller
 
     public function conexao()
     {
-        return view('imobiliaria::whatsapp.conexao');
+        return view('imobiliaria::whatsapp.conexao', [
+            'corretores' => Corretor::with('user')->get(), 'usuarios' => User::where('status', 1)->whereNotIn('id', Corretor::select('user_id'))->orderBy('name')->get(['id', 'name']),
+            'iaLigada' => filled(config('imobiliaria.deepseek.chave')),
+        ]);
+    }
+
+    public function autorizar(Request $request)
+    {
+        $request->merge(['telefone' => Cadastro::telefone(is_string($request->telefone) ? $request->telefone : '')]);
+        Corretor::create($request->validate([
+            'user_id' => 'required|integer|exists:users,id|unique:whatsapp_corretores,user_id', 'telefone' => 'required|digits_between:10,15|unique:whatsapp_corretores,telefone',
+        ], ['telefone.unique' => 'Este número já está autorizado.', 'telefone.digits_between' => 'Informe o número com DDD.']));
+
+        return $this->voltar('Número autorizado.');
+    }
+
+    public function desautorizar(int $id)
+    {
+        Corretor::findOrFail($id)->delete();
+
+        return $this->voltar('Número removido.');
     }
 
     public function estado(Canal $canal)
