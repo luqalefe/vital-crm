@@ -50,6 +50,7 @@ Regra da documentação que seguimos: **o núcleo não é alterado**. Tudo fica 
 docker compose up -d                                   # CRM em http://localhost:8090/admin
 docker compose exec app php artisan test               # testes, no banco vital_crm_teste
 docker compose exec app php artisan imobiliaria:instalar
+docker compose exec app php artisan imobiliaria:marca   # logo, ícone e cores
 docker compose exec app php artisan imobiliaria:importar arquivo.json [--desativar-ausentes]
 ```
 

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Vital\Imobiliaria\Console\Importar;
 use Vital\Imobiliaria\Console\Instalar;
+use Vital\Imobiliaria\Console\Marca;
 use Vital\Imobiliaria\Http\PainelDoLead;
 use Vital\Imobiliaria\Services\Negociacao;
 use Webkul\Lead\Models\Lead;
@@ -28,7 +29,13 @@ class ImobiliariaServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../Routes/admin.php');
         $this->loadRoutesFrom(__DIR__.'/../Routes/api.php');
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'imobiliaria');
-        $this->commands([Instalar::class, Importar::class]);
+        $this->commands([Instalar::class, Importar::class, Marca::class]);
+
+        // Vem antes das telas do Krayin, qualquer que seja a ordem dos pacotes.
+        $this->app->booted(fn () => View::prependNamespace('admin', __DIR__.'/../Resources/admin'));
+        Event::listen('admin.layout.head.after', fn ($evento) => $evento->addTemplate('imobiliaria::marca.estilo'));
+        Event::listen('admin.layout.head', fn ($evento) => $evento->addTemplate('imobiliaria::marca.entrada'));
+        Event::listen('admin.layout.body.before', fn ($evento) => $evento->addTemplate('imobiliaria::marca.tema'));
 
         View::composer('imobiliaria::leads.painel', PainelDoLead::class);
         Event::listen('admin.leads.view.activities.before', fn ($evento) => $evento->addTemplate('imobiliaria::leads.painel'));
